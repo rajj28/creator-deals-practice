@@ -1,7 +1,5 @@
 """Pays creators. In production this would run as a background job."""
 
-from uuid import uuid4
-
 from app.models import Deal
 from app.provider import FakePaymentProvider, Payment, ProviderTimeout
 
@@ -15,7 +13,7 @@ async def pay_creator(deal: Deal, provider: FakePaymentProvider) -> Payment:
             return await provider.send(
                 creator_id=deal.creator_id,
                 amount=deal.amount,
-                idempotency_key=str(uuid4()),
+                idempotency_key=f"deal-{deal.id}",
             )
         except ProviderTimeout:
             if attempt == MAX_TRIES:
