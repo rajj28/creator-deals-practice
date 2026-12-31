@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models import Creator, Deal
+from app.models import Creator
 from app.schemas import CreatorOut
 
 
@@ -28,11 +28,9 @@ async def get_creator(creator_id: int, session: AsyncSession) -> CreatorOut | No
 
 async def list_creators(session: AsyncSession) -> list[CreatorOut]:
     """Every creator, with the brands they have worked with."""
-    creators = await session.scalars(select(Creator).order_by(Creator.id))
-    result = []
-    for creator in creators.all():
-        deals = await session.scalars(
-            select(Deal).where(Deal.creator_id == creator.id).order_by(Deal.id)
-        )
-        result.append(to_creator_out(creator, [deal.brand for deal in deals]))
-    return result
+    creators = await session.scalars(
+        select(Creator).options(selectinload(Creator.deals)).order_by(Creator.id)
+    )
+    return [
+        to_creator_out(creator, [deal.brand for deal in creator.deals]) for creator in creators
+    ]
