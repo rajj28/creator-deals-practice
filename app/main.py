@@ -11,7 +11,7 @@ from app.ai import FakeModel, get_model
 from app.db import Base, SessionLocal, engine, get_session
 from app.models import Deal
 from app.provider import FakePaymentProvider, get_provider
-from app.schemas import BriefIn, BriefOut, CreatorOut, DealOut, EarningsRow, PaymentOut
+from app.schemas import BriefIn, BriefOut, CreatorOut, DealIn, DealOut, EarningsRow, PaymentOut
 from app.seed import add_sample_data
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -46,7 +46,7 @@ async def get_creator(creator_id: int, session: SessionDep) -> CreatorOut:
 
 
 @app.post("/deals/import", status_code=201)
-async def import_deal(payload: dict, session: SessionDep) -> DealOut:
+async def import_deal(payload: DealIn, session: SessionDep) -> DealOut:
     deal = await deals.import_deal(payload, session)
     return DealOut.model_validate(deal)
 

@@ -27,6 +27,23 @@ def test_notes_can_be_left_out(client):
     assert response.json()["notes"] == ""
 
 
+def test_null_notes_are_saved_as_empty_text(client):
+    response = client.post("/deals/import", json=brand_payload() | {"notes": None})
+
+    assert response.status_code == 201
+    assert response.json()["notes"] == ""
+
+
+def test_a_deal_without_a_budget_is_not_saved(client, queries):
+    payload = brand_payload()
+    del payload["budget"]
+
+    response = client.post("/deals/import", json=payload)
+
+    assert response.status_code == 422
+    assert not any("INSERT" in query for query in queries)
+
+
 def test_a_deal_without_a_budget_is_rejected(client):
     payload = brand_payload()
     del payload["budget"]

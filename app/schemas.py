@@ -11,6 +11,21 @@ class CreatorOut(BaseModel):
     brands: list[str]
 
 
+class BrandIn(BaseModel):
+    name: str
+
+
+class BudgetIn(BaseModel):
+    amount: int
+
+
+class DealIn(BaseModel):
+    creator_id: int
+    brand: BrandIn
+    budget: BudgetIn
+    notes: str | None = None  # brands may leave this out or send null
+
+
 class DealOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
