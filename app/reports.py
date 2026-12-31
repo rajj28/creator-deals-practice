@@ -14,7 +14,7 @@ async def earnings_by_creator(session: AsyncSession) -> list[EarningsRow]:
         select(Creator.id, Creator.name, total_paid)
         .join(Deal, Deal.creator_id == Creator.id)
         .where(Deal.status == "paid")
-        .group_by(Creator.id, Deal.amount)
+        .group_by(Creator.id)
         .order_by(total_paid.desc())
     )
     rows = await session.execute(query)
